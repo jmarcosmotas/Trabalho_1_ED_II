@@ -38,7 +38,9 @@
         struct ARV_ARTISTA *direita;
         struct ARV_ARTISTA *esquerda;
     }ARV_ARTISTA;
-
+    int inserirAlbuns(ARV_ALBUNS **raiz,ALBUNS *albuns);
     int inserirArtista(ARV_ARTISTA **raiz,ARTISTA *artista);
+    ARV_ARTISTA* buscaArtista(ARV_ARTISTA *raiz,char *nome);
+    void imprimirAlbuns(ARV_ALBUNS *raiz);
     void imprimirArtista(ARV_ARTISTA *raiz);
 #endif

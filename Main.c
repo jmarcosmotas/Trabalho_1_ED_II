@@ -3,6 +3,25 @@
 #include <string.h>
 #include "arvores.h"
 
+void adicionar_albuns(ARV_ARTISTA *arv_artista){
+    system("cls");
+    char string[50];
+    ALBUNS albuns; 
+    printf("--- CADASTRAR ALBUNS ---\nBuscar artista\nNome do artista: ");
+    scanf(" %49[^\n]",string);
+    ARV_ARTISTA *busca_artista = buscaArtista(arv_artista,string);
+    if (busca_artista){
+        printf("\n--- DIGITE AS INFORMACOES DO ALBUM ---\n\nTitulo do album: ");
+        scanf(" %49[^\n]",albuns.titulo);
+        printf("Ana de Lancamento: ");
+        scanf(" %d",&albuns.ano_lancamento);
+        albuns.quant_musica=0;       
+        inserirAlbuns(&busca_artista->artista.albuns,&albuns);
+        busca_artista->artista.quant_albuns+=1;
+    }else{
+        printf("\nArtista nao encontrado\n\n");
+    }
+}
 void adicionar_artista(ARV_ARTISTA **arv_artista){
     system("cls");
 
@@ -22,6 +41,20 @@ void adicionar_artista(ARV_ARTISTA **arv_artista){
     else if(retorno == -1) printf("Artista ja existente.\n\n");  
     else printf("Erro ao cadastrar artista.\n\n");
 }
+void imprimir_albuns(ARV_ARTISTA *arv_artista){
+    system("cls");
+    char string[50];
+    printf("---BUSCAR ALBUNS---\nNome do artista: ");
+    scanf(" %49[^\n]",string);
+    ARV_ARTISTA *busca_artista = buscaArtista(arv_artista,string);
+    if (busca_artista){
+        printf("\n\n--- ALBUNS ---\n");
+        imprimirAlbuns(busca_artista->artista.albuns);
+        printf("\n\n");
+    }else{
+        printf("\nArtista nao encontrado\n\n");
+    }
+}
 void imprimir_artista(ARV_ARTISTA *arv_artista){
     system("cls");
     printf("--- ARTISTAS ---\n\n");
@@ -33,7 +66,8 @@ int main(){
 
         int op;
         while (1){
-            printf("1 - Adicionar Artista\n2 - Imprimir Artista\n0 - Sair\n");
+            printf("[1] - Adicionar Artista\n[2] - Imprimir Artistas\n[3] - Adicionar Album\n[4] - Imprimir Albuns\n[0] - Sair\n");
+
             scanf("%d",&op);
             switch (op){
             case 1:
@@ -41,6 +75,12 @@ int main(){
                 break;
             case 2:
                 imprimir_artista(arv_artista);
+                break;
+            case 3:
+                adicionar_albuns(arv_artista);
+                break;
+            case 4:
+                imprimir_albuns(arv_artista);
                 break;
             default:
                 printf("Opcao Invalida\n");
