@@ -12,6 +12,37 @@ int valorString(char *string){
     return valor;
 }
 
+int inserirMusica(ARV_MUSICA **raiz,MUSICA *musica){
+    ARV_MUSICA *novo=(ARV_MUSICA*)malloc(sizeof(ARV_MUSICA));
+    if(novo == NULL){
+        return 0;
+    }
+    strcpy(novo->musica.titulo, musica->titulo);
+    novo->musica.quant_munitos=musica->quant_munitos;
+    novo->direita=NULL;
+    novo->esquerda=NULL;
+
+    if(*raiz == NULL){
+        *raiz=novo;
+        return 1;
+    }
+    ARV_MUSICA *atual=*raiz;
+    ARV_MUSICA *anterior=NULL;
+    int valor = valorString(musica->titulo);
+    while (atual){
+        anterior = atual;
+        int valor_atual = valorString(atual->musica.titulo);
+        if(valor == valor_atual){
+            free(novo);
+            return -1;
+        }
+        if(valor > valor_atual)atual=atual->direita;
+        else atual=atual->esquerda;
+    } 
+    if (valor >valorString(anterior->musica.titulo))anterior->direita=novo;
+    else anterior->esquerda=novo;
+    return 1;
+}
 int inserirAlbuns(ARV_ALBUNS **raiz,ALBUNS *albuns){
 
     ARV_ALBUNS *novo=(ARV_ALBUNS*)malloc(sizeof(ARV_ALBUNS));
@@ -19,7 +50,6 @@ int inserirAlbuns(ARV_ALBUNS **raiz,ALBUNS *albuns){
     if(novo == NULL){
         return 0;
     }
-
 
     strcpy(novo->albuns.titulo,albuns->titulo);
     novo->albuns.ano_lancamento = albuns->ano_lancamento;
@@ -48,11 +78,10 @@ int inserirAlbuns(ARV_ALBUNS **raiz,ALBUNS *albuns){
         if(valor > valor_atual)atual=atual->direita;
         else atual=atual->esquerda;   
     }
-    if(valor > valorString(albuns->titulo))anterior->direita=novo;
+    if(valor > valorString(anterior->albuns.titulo))anterior->direita=novo;
     else anterior->esquerda = novo;
     return 1;
 }
-
 int inserirArtista(ARV_ARTISTA **raiz,ARTISTA *artista){
 
     ARV_ARTISTA *novo = (ARV_ARTISTA*)malloc(sizeof(ARV_ARTISTA));
@@ -95,18 +124,39 @@ int inserirArtista(ARV_ARTISTA **raiz,ARTISTA *artista){
     return 1;
 }
 
-ARV_ARTISTA* buscaArtista(ARV_ARTISTA *raiz,char *nome){
+ARV_ALBUNS* buscarAlbum(ARV_ALBUNS *raiz,char *string){
+    if(raiz == NULL){
+        return NULL;
+    }else if(valorString(raiz->albuns.titulo) == valorString(string)){
+        return raiz;
+    }
+    if(valorString(raiz->albuns.titulo) < valorString(string)){
+        return buscarAlbum(raiz->direita,string);
+    }else{
+        return buscarAlbum(raiz->esquerda,string);
+    }
+}
+ARV_ARTISTA* buscarArtista(ARV_ARTISTA *raiz,char *string){
     if (raiz == NULL){
         return NULL; 
-    }else if(valorString(raiz->artista.nome) == valorString(nome)){
+    }else if(valorString(raiz->artista.nome) == valorString(string)){
         return raiz;
-    }if(valorString(raiz->artista.nome) < valorString(nome)){
-        return buscaArtista(raiz->direita,nome);
+    }if(valorString(raiz->artista.nome) < valorString(string)){
+        return buscarArtista(raiz->direita,string);
     }else{
-        return buscaArtista(raiz->esquerda,nome);
+        return buscarArtista(raiz->esquerda,string);
     }
 }
 
+void imprimirMusica(ARV_MUSICA *raiz){
+    if(raiz == NULL){
+        return;
+    }else{
+        imprimirMusica(raiz->direita);
+        printf("Tilulo da Musica: %s     Minutos: %.2f\n",raiz->musica.titulo,raiz->musica.quant_munitos); 
+        imprimirMusica(raiz->esquerda);
+    }
+}
 void imprimirAlbuns(ARV_ALBUNS *raiz){
     if (raiz == NULL){
         return;
@@ -117,70 +167,15 @@ void imprimirAlbuns(ARV_ALBUNS *raiz){
         
     }
 }
-
 void imprimirArtista(ARV_ARTISTA *raiz){
 
     if(raiz == NULL){
         return;
     }else{
         imprimirArtista(raiz->direita);
-        imprimirArtista(raiz->esquerda);
         printf("Nome do Artista: %s     Tipo: %s     Estilo Musical: %s    Quantidade de Albuns: %d\n",raiz->artista.nome,raiz->artista.tipo,raiz->artista.estilo,raiz->artista.quant_albuns);
+        imprimirArtista(raiz->esquerda);
     }
 }
 
-// // Função para inserir um álbum na árvore de álbuns de um artista
-// int inserirAlbumNaArvoreDeArtista(ARV_ARTISTA **raiz_artista, char *nome_artista, ALBUNS *album) {
-//     ARV_ARTISTA *artista = buscaArtista(*raiz_artista, nome_artista);
 
-//     // Se o artista foi encontrado, insere o álbum na árvore de álbuns
-//     if (artista != NULL) {
-//         return inserirAlbuns(&artista->artista.albuns, album);
-//     }
-
-//     // Se o artista não for encontrado
-//     return -1;
-// }
-
-// // Função auxiliar para inserir um álbum na árvore de álbuns (como já foi implementado antes)
-// int inserirAlbuns(ARV_ALBUNS **raiz, ALBUNS *album) {
-//     ARV_ALBUNS *novo = (ARV_ALBUNS*)malloc(sizeof(ARV_ALBUNS));
-//     if (novo == NULL) return 0;
-
-//     // Preenche os dados do álbum
-//     strcpy(novo->albuns.titulo, album->titulo);
-//     novo->albuns.ano_lancamento = album->ano_lancamento;
-//     novo->albuns.quant_musica = album->quant_musica;
-//     novo->albuns.musicas = album->musicas;  // Não altere a alocação das músicas, a lógica depende da implementação
-
-//     novo->direita = NULL;
-//     novo->esquerda = NULL;
-
-//     if (*raiz == NULL) {
-//         *raiz = novo;
-//         return 1;
-//     }
-
-//     // Insere o álbum na árvore binária de álbuns
-//     ARV_ALBUNS *atual = *raiz;
-//     ARV_ALBUNS *anterior = NULL;
-//     int valor = valorString(album->titulo);
-
-//     while (atual != NULL) {
-//         anterior = atual;
-//         int valor_atual = valorString(atual->albuns.titulo);
-//         if (valor == valor_atual) {
-//             free(novo);
-//             return -1;  // Álbum já existe
-//         }
-//         if (valor > valor_atual) atual = atual->direita;
-//         else atual = atual->esquerda;
-//     }
-
-//     if (valor > valorString(anterior->albuns.titulo))
-//         anterior->direita = novo;
-//     else
-//         anterior->esquerda = novo;
-
-//     return 1;  // Álbum inserido com sucesso
-// }
