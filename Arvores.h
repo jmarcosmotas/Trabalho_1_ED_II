@@ -6,7 +6,7 @@
         float quant_munitos;
     }MUSICA;
     typedef struct ARV_MUSICA{
-        MUSICA musica;
+        MUSICA *musica;
         struct ARV_MUSICA *direita;
         struct ARV_MUSICA *esquerda;
     }ARV_MUSICA;
@@ -20,7 +20,7 @@
     }ALBUNS;
     
     typedef struct ARV_ALBUNS{
-        ALBUNS albuns;
+        ALBUNS *albuns;
         struct ARV_ALBUNS *direita;
         struct ARV_ALBUNS *esquerda;
     }ARV_ALBUNS;
@@ -34,14 +34,14 @@
         ARV_ALBUNS *albuns;
     }ARTISTA;
     typedef struct ARV_ARTISTA{
-        ARTISTA artista;
+        ARTISTA *artista;
         struct ARV_ARTISTA *direita;
         struct ARV_ARTISTA *esquerda;
     }ARV_ARTISTA;
 
-    int inserirMusica(ARV_MUSICA **arv_musica,MUSICA *musica);
-    int inserirAlbuns(ARV_ALBUNS **raiz,ALBUNS *albuns);
-    int inserirArtista(ARV_ARTISTA **raiz,ARTISTA *artista);
+    void inserirMusica(ARV_MUSICA **raiz,MUSICA *musica);
+    void inserirAlbuns(ARV_ALBUNS **raiz,ALBUNS *albuns);
+    void inserirArtista(ARV_ARTISTA **raiz,ARTISTA *artista);
     ARV_ALBUNS* buscarAlbum(ARV_ALBUNS *raiz,char *string);
     ARV_ARTISTA* buscarArtista(ARV_ARTISTA *raiz,char *nome);
     void imprimirMusica(ARV_MUSICA *raiz);
