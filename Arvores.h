@@ -39,13 +39,30 @@
         struct ARV_ARTISTA *esquerda;
     }ARV_ARTISTA;
 
-    void inserirMusica(ARV_MUSICA **raiz,MUSICA *musica);
-    void inserirAlbuns(ARV_ALBUNS **raiz,ALBUNS *albuns);
-    void inserirArtista(ARV_ARTISTA **raiz,ARTISTA *artista);
     ARV_ALBUNS* buscarAlbum(ARV_ALBUNS *raiz,char *string);
     ARV_ARTISTA* buscarArtista(ARV_ARTISTA *raiz,char *nome);
-    void imprimirMusica(ARV_MUSICA *raiz);
-    void imprimirAlbuns(ARV_ALBUNS *raiz);
+
+    // I
+    void inserirArtista(ARV_ARTISTA **raiz,ARTISTA *artista);
+    // II
+    void inserirAlbuns(ARV_ALBUNS **raiz,ALBUNS *albuns);
+    // III
+    void inserirMusica(ARV_MUSICA **raiz,MUSICA *musica);
+    // IV
     void imprimirArtista(ARV_ARTISTA *raiz);
+    // V
+    void impArtistaTipo(ARV_ARTISTA *raiz,char *tipo);
+    // VI
+    void impArtistaEstilo(ARV_ARTISTA *raiz,char *estilo);
+    // VII
+    void impArtistaTipoEstilo(ARV_ARTISTA *raiz,char *tipo,char *estilo);
+    // VIII
+    void imprimirAlbuns(ARV_ALBUNS *raiz);
+    // IX
+    
+    // X
+    void imprimirMusica(ARV_MUSICA *raiz);
+    // XI
+    void impAlbumAnoTodos(ARV_ARTISTA *raiz,int *ano);
 
 #endif
