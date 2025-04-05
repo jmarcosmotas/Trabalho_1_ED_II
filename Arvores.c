@@ -31,6 +31,35 @@ ARV_ARTISTA* buscarArtista(ARV_ARTISTA *raiz,char *nome){
     }
     return encontrou;  
 }
+ARV_MUSICA* buscarMusica(ARV_MUSICA *raiz,char *titulo){
+    ARV_MUSICA *encontrou = NULL;
+    if (raiz != NULL) {
+        int compara = strcmp(raiz->musica->titulo,titulo);
+        if (compara == 0) {
+            encontrou = raiz;  
+        } else if (compara > 0) {
+            encontrou = buscarMusica(raiz->esquerda,titulo);
+        } else {
+            encontrou = buscarMusica(raiz->direita,titulo);
+        }
+    }
+    return encontrou;  
+}
+
+ARV_PLAYLIST* buscarPlayList(ARV_PLAYLIST *raiz,char *titulo){
+    ARV_PLAYLIST *encontrou = NULL;
+    if (raiz != NULL) {
+        int compara = strcmp(raiz->playlist->titulo,titulo);
+        if (compara == 0) {
+            encontrou = raiz;  
+        } else if (compara > 0) {
+            encontrou = buscarPlayList(raiz->esquerda,titulo);
+        } else {
+            encontrou = buscarPlayList(raiz->direita,titulo);
+        }
+    }
+    return encontrou;  
+}
 
 void printAlbum(ALBUNS *album){
     printf("Titulo do Album: %s     Ano de Lancamento: %d     Quantidade de Musica: %d\n",album->titulo,album->ano_lancamento,album->quant_musica);
@@ -56,9 +85,9 @@ int inserirArtista(ARV_ARTISTA **raiz,ARTISTA *artista){
         novo->direita = NULL;
         novo->esquerda = NULL;
         *raiz = novo;
-    }else if (strcmp((*raiz)->artista->nome,artista->nome) < 0){
+    }else if (strcmp((*raiz)->artista->nome,artista->nome) > 0){
         inserio = inserirArtista(&(*raiz)->esquerda, artista);
-    }else if(strcmp((*raiz)->artista->nome,artista->nome) > 0){
+    }else if(strcmp((*raiz)->artista->nome,artista->nome) < 0){
         inserio = inserirArtista(&(*raiz)->direita, artista);
     }else{
         inserio = 0;
@@ -78,9 +107,9 @@ int inserirAlbuns(ARV_ALBUNS **raiz,ALBUNS *albuns){
         novo->direita = NULL;
         novo->esquerda = NULL;
         *raiz = novo;
-    }else if (strcmp((*raiz)->albuns->titulo,albuns->titulo) < 0){
+    }else if (strcmp((*raiz)->albuns->titulo,albuns->titulo) > 0){
         inserio = inserirAlbuns(&(*raiz)->esquerda, albuns);
-    }else if(strcmp((*raiz)->albuns->titulo,albuns->titulo) > 0){
+    }else if(strcmp((*raiz)->albuns->titulo,albuns->titulo) < 0){
         inserio = inserirAlbuns(&(*raiz)->direita, albuns);
     }else{
         inserio = 0;
@@ -99,9 +128,9 @@ int inserirMusica(ARV_MUSICA **raiz,MUSICA *musica){
         novo->direita = NULL;
         novo->esquerda = NULL;
         *raiz = novo;
-    }else if (strcmp((*raiz)->musica->titulo,musica->titulo) < 0){
+    }else if (strcmp((*raiz)->musica->titulo,musica->titulo) > 0){
         inserio = inserirMusica(&(*raiz)->esquerda, musica);
-    }else if(strcmp((*raiz)->musica->titulo,musica->titulo) > 0){
+    }else if(strcmp((*raiz)->musica->titulo,musica->titulo) < 0){
         inserio = inserirMusica(&(*raiz)->direita, musica);
     }else{
         inserio = 0;
@@ -170,11 +199,12 @@ void impAlbumAno(ARV_ALBUNS *raiz,int *ano){
         impAlbumAno(raiz->esquerda,ano);
     }
 }
+
 // X - Mostrar todas as músicas de um determinado álbum de um determinado artista. 
 void imprimirMusica(ARV_MUSICA *raiz){
     if(raiz != NULL){
-        imprimirMusica(raiz->direita);
         printMusica(raiz->musica);
+        imprimirMusica(raiz->direita);
         imprimirMusica(raiz->esquerda);
     }
 }
@@ -198,7 +228,101 @@ void impAlbumAnoTodos(ARV_ARTISTA *raiz,int *ano){
         impAlbumAnoTodos(raiz->esquerda,ano);
     }
 }
-
 // XII
 
 
+// XIII - )Criar uma árvore binária de playlists, na qual cada playlist contém um nome (organização da árvore), e
+// uma árvore binária de músicas. Não permita playlist com títulos iguais. As músicas das playlists devem
+// estar cadastradas na árvore de músicas de um álbum de um artista. A árvore de música da playlist deve
+// conter: nome do artista, título do álbum e o título da Música
+
+int inserirPlayList(ARV_PLAYLIST **raiz,PLAYLIST *playlist){ 
+    int inserio = 1;
+    if (*raiz == NULL) {
+        ARV_PLAYLIST *novo = (ARV_PLAYLIST*)malloc(sizeof(ARV_PLAYLIST));
+        novo->playlist = playlist;
+        novo->direita = NULL;
+        novo->esquerda = NULL;
+        *raiz = novo;
+    }else if (strcmp((*raiz)->playlist->titulo,playlist->titulo) > 0){
+        inserio = inserirPlayList(&(*raiz)->esquerda,playlist);
+    }else if(strcmp((*raiz)->playlist->titulo,playlist->titulo) < 0){
+        inserio = inserirPlayList(&(*raiz)->direita, playlist);
+    }else{
+        inserio = 0;
+    }
+    return inserio;
+}
+int inserirMusicaPL(ARV_MUSICAPL **raiz,MUSICAPL *musicapl){
+    int inserio = 1; 
+    if (*raiz == NULL) {
+        ARV_MUSICAPL *novo = (ARV_MUSICAPL*)malloc(sizeof(ARV_MUSICAPL));
+        novo->musicapl = musicapl;
+        novo->direita = NULL;
+        novo->esquerda = NULL;
+        *raiz = novo;
+    }else if (strcmp((*raiz)->musicapl->musica,musicapl->musica) > 0){
+        inserio = inserirMusicaPL(&(*raiz)->esquerda,musicapl);
+    }else if(strcmp((*raiz)->musicapl->musica,musicapl->musica) < 0){
+        inserio = inserirMusicaPL(&(*raiz)->direita,musicapl);
+    }else{
+        inserio = -1;
+    }
+    return inserio;
+}
+
+int encontraMusica(ARV_ALBUNS *arv_album,char *musica,char *album){
+    int encontro=0;
+    if (arv_album != NULL){
+        if (arv_album->albuns->musicas != NULL){
+            ARV_MUSICA *busca = buscarMusica(arv_album->albuns->musicas,musica);
+            if (busca){
+                strcpy(album,arv_album->albuns->titulo);
+                encontro = 1;
+            }
+        }
+        if (encontro == 0) encontro = encontraMusica(arv_album->esquerda, musica, album);
+        if (encontro == 0) encontro = encontraMusica(arv_album->direita, musica, album);
+    }
+    return encontro;
+}
+int inserirMusicaPlayList(ARV_ARTISTA *arv_artista,ARV_PLAYLIST *playlista,char *musica){
+    int encontro = 0;
+    if (arv_artista != NULL){
+       if (arv_artista->artista->albuns != NULL){
+            char album[50];
+            encontro = encontraMusica(arv_artista->artista->albuns,musica,album);
+            if(encontro == 1){
+                MUSICAPL *musicaPL =(MUSICAPL*)malloc(sizeof(MUSICAPL));
+                strcpy(musicaPL->musica,musica);
+                strcpy(musicaPL->album,album);
+                strcpy(musicaPL->artista,arv_artista->artista->nome);
+
+                encontro = inserirMusicaPL(&playlista->playlist->musicaPL,musicaPL);
+            }
+       }if(encontro == 0){
+            encontro = inserirMusicaPlayList(arv_artista->esquerda,playlista,musica);
+            encontro = inserirMusicaPlayList(arv_artista->direita,playlista,musica);
+       }
+    }
+    return encontro;
+}
+
+// XIV - Mostrar todos os dados de uma determinada playlist. 
+void imprimirMuscPlayList(ARV_MUSICAPL *raiz){
+    if (raiz != NULL){
+        printf("Artista: %s     Album: %s     Musica: %s\n",raiz->musicapl->artista,raiz->musicapl->album,raiz->musicapl->musica);
+        imprimirMuscPlayList(raiz->esquerda);
+        imprimirMuscPlayList(raiz->direita);
+        
+    }
+}
+void imprimirPlayList(ARV_PLAYLIST *raiz){
+    if (raiz != NULL){
+        printf("PlayLista: %s\n",raiz->playlist->titulo);
+        imprimirMuscPlayList(raiz->playlist->musicaPL);  
+        imprimirPlayList(raiz->esquerda);
+        imprimirPlayList(raiz->direita);
+    }
+}
+        

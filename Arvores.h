@@ -1,8 +1,10 @@
 #ifndef ARVORES_H
 #define ARVORES_H
+
+    #define TAMANHO 50
     //Struct Musicas
     typedef struct{
-        char titulo[50];
+        char titulo[TAMANHO];
         float quant_munitos;
     }MUSICA;
     typedef struct ARV_MUSICA{
@@ -13,7 +15,7 @@
     
     //Struct Albuns
     typedef struct{
-        char titulo[50];
+        char titulo[TAMANHO];
         int ano_lancamento;
         int quant_musica;
         ARV_MUSICA *musicas;
@@ -27,9 +29,9 @@
     
     //Struct Artista
     typedef struct{
-        char nome[50];
-        char tipo[50];
-        char estilo[50];
+        char nome[TAMANHO];
+        char tipo[TAMANHO];
+        char estilo[TAMANHO];
         int quant_albuns;
         ARV_ALBUNS *albuns;
     }ARTISTA;
@@ -39,8 +41,22 @@
         struct ARV_ARTISTA *esquerda;
     }ARV_ARTISTA;
 
+    //Struct Playlist Musica
     typedef struct{
+        char musica[TAMANHO];
+        char artista[TAMANHO];
+        char album[TAMANHO];
+    }MUSICAPL;
+    typedef struct ARV_MUSICAPL{
+        MUSICAPL *musicapl;
+        struct ARV_MUSICAPL *direita;
+        struct ARV_MUSICAPL *esquerda;
+    }ARV_MUSICAPL;
 
+    //Struct Playlist
+    typedef struct{
+        char titulo[TAMANHO];
+        ARV_MUSICAPL *musicaPL;
     }PLAYLIST;
     typedef struct ARV_PLAYLIST{
         PLAYLIST *playlist;
@@ -48,9 +64,11 @@
         struct ARV_PLAYLIST *esquerda;
     }ARV_PLAYLIST;
 
+
     ARV_ALBUNS* buscarAlbum(ARV_ALBUNS *raiz,char *string);
     ARV_ARTISTA* buscarArtista(ARV_ARTISTA *raiz,char *nome);
-
+    ARV_PLAYLIST* buscarPlayList(ARV_PLAYLIST *raiz,char *titulo);
+    
     // I
     int inserirArtista(ARV_ARTISTA **raiz,ARTISTA *artista);
     // II
@@ -73,5 +91,13 @@
     void imprimirMusica(ARV_MUSICA *raiz);
     // XI
     void impAlbumAnoTodos(ARV_ARTISTA *raiz,int *ano);
+    // XII
+
+    // XIII
+    int inserirPlayList(ARV_PLAYLIST **raiz,PLAYLIST *playlist);
+    int inserirMusicaPlayList(ARV_ARTISTA *artista,ARV_PLAYLIST *playlista,char *musica);
+
+    // XIV
+    void imprimirPlayList(ARV_PLAYLIST *raiz);
 
 #endif
