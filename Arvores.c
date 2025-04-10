@@ -138,6 +138,8 @@ int inserirMusica(ARV_MUSICA **raiz,MUSICA *musica){
     return inserio;
 }
 
+
+
 //IV - Mostrar todos os artistas cadastrados. 
 void imprimirArtista(ARV_ARTISTA *raiz){
     if(raiz != NULL){
@@ -253,6 +255,15 @@ int inserirPlayList(ARV_PLAYLIST **raiz,PLAYLIST *playlist){
     }
     return inserio;
 }
+
+int verificaInsersao(char *atual,MUSICAPL *musicapl){
+    int compara = strcmp(atual,musicapl->artista);
+    if(compara != 0)return compara;
+    compara = strcmp(atual,musicapl->album);
+    if(compara != 0)return compara;
+    return strcmp(atual,musicapl->musica);
+    
+}
 int inserirMusicaPL(ARV_MUSICAPL **raiz,MUSICAPL *musicapl){
     int inserio = 1; 
     if (*raiz == NULL) {
@@ -261,9 +272,9 @@ int inserirMusicaPL(ARV_MUSICAPL **raiz,MUSICAPL *musicapl){
         novo->direita = NULL;
         novo->esquerda = NULL;
         *raiz = novo;
-    }else if (strcmp((*raiz)->musicapl->musica,musicapl->musica) > 0){
+    }else if (verificaInsersao((*raiz)->musicapl->musica,musicapl->musica) > 0){
         inserio = inserirMusicaPL(&(*raiz)->esquerda,musicapl);
-    }else if(strcmp((*raiz)->musicapl->musica,musicapl->musica) < 0){
+    }else if(verificaInsersao((*raiz)->musicapl->musica,musicapl->musica) < 0){
         inserio = inserirMusicaPL(&(*raiz)->direita,musicapl);
     }else{
         inserio = -1;
@@ -271,43 +282,33 @@ int inserirMusicaPL(ARV_MUSICAPL **raiz,MUSICAPL *musicapl){
     return inserio;
 }
 
-int encontraMusica(ARV_ALBUNS *arv_album,char *musica,char *album){
-    int encontro=0;
-    if (arv_album != NULL){
-        if (arv_album->albuns->musicas != NULL){
-            ARV_MUSICA *busca = buscarMusica(arv_album->albuns->musicas,musica);
-            if (busca){
-                strcpy(album,arv_album->albuns->titulo);
-                encontro = 1;
-            }
+void inserirMusicaPlayList(ARV_ARTISTA *arv_artista,ARV_PLAYLIST *playlista,char *artista,char *album,char *musica){
+    ARV_ARTISTA *buscar_artista=buscarArtista(arv_artista,artista);
+    if (buscar_artista){
+        ARV_ALBUNS *buscar_album=buscarAlbum(buscar_artista->artista->albuns,album);
+        if (buscar_album){
+            ARV_MUSICA *buscar_musica=buscarMusica(buscar_album->albuns->musicas,musica);
+            if (buscar_musica){
+                MUSICAPL *musicaPL=(MUSICAPL*)malloc(sizeof(MUSICAPL));
+                strcpy(musicaPL->artista,buscar_artista->artista->nome);
+                strcpy(musicaPL->album,buscar_album->albuns->titulo);
+                strcpy(musicaPL->musica,buscar_musica->musica->titulo);
+                int retorno=inserirMusicaPL(&playlista->playlist->musicaPL,musicaPL);
+                if (retorno){
+                    printf("Musica %s inserida na playlist %s com sucesso!",musica,playlista->playlist->titulo);
+                }else{
+                    printf("Ja existe na Playlit");
+                } 
+            }else{
+                printf("Musica nao encontrado");
+            } 
+        }else{
+            printf("Album nao encontrado");
         }
-        if (encontro == 0) encontro = encontraMusica(arv_album->esquerda, musica, album);
-        if (encontro == 0) encontro = encontraMusica(arv_album->direita, musica, album);
-    }
-    return encontro;
+    }else{
+        printf("Artista nao encontrado");
+    } 
 }
-int inserirMusicaPlayList(ARV_ARTISTA *arv_artista,ARV_PLAYLIST *playlista,char *musica){
-    int encontro = 0;
-    if (arv_artista != NULL){
-       if (arv_artista->artista->albuns != NULL){
-            char album[50];
-            encontro = encontraMusica(arv_artista->artista->albuns,musica,album);
-            if(encontro == 1){
-                MUSICAPL *musicaPL =(MUSICAPL*)malloc(sizeof(MUSICAPL));
-                strcpy(musicaPL->musica,musica);
-                strcpy(musicaPL->album,album);
-                strcpy(musicaPL->artista,arv_artista->artista->nome);
-
-                encontro = inserirMusicaPL(&playlista->playlist->musicaPL,musicaPL);
-            }
-       }if(encontro == 0){
-            encontro = inserirMusicaPlayList(arv_artista->esquerda,playlista,musica);
-            encontro = inserirMusicaPlayList(arv_artista->direita,playlista,musica);
-       }
-    }
-    return encontro;
-}
-
 // XIV - Mostrar todos os dados de uma determinada playlist. 
 void imprimirMuscPlayList(ARV_MUSICAPL *raiz){
     if (raiz != NULL){
@@ -325,4 +326,53 @@ void imprimirPlayList(ARV_PLAYLIST *raiz){
         imprimirPlayList(raiz->direita);
     }
 }
-        
+
+// XVI Permita remover uma música de uma determinada playlist.
+void freeArvMusicaPL(ARV_MUSICAPL **raiz){
+    if ( raiz != NULL){
+        freeArvMusicaPL(&(*raiz)->esquerda);
+        freeArvMusicaPL(&(*raiz)->direita);
+        if ((*raiz)->musicapl != NULL){
+            free((*raiz)->musicapl);
+        }
+        free(*raiz);
+        *raiz =NULL;
+    }
+}
+int removerPlayList(ARV_PLAYLIST **raiz,char *titulo){
+    int removeu=1;
+    if (raiz != NULL){
+        int compara = strcmp((*raiz)->playlist->titulo,titulo);
+        if (compara == 0){
+            freeArvMusicaPL(raiz);
+            ARV_PLAYLIST *aux=*raiz;
+            if ((*raiz)->esquerda == NULL && (*raiz)->direita == NULL){
+                *raiz = NULL;
+                free(aux);
+            }else if((*raiz)->esquerda != NULL && (*raiz)->direita != NULL){
+                ARV_PLAYLIST *menor = (*raiz)->direita;
+                while(menor->esquerda) menor=menor->esquerda;
+                (*raiz)->playlist = menor->playlist;
+                removeu = removerPlayList(&(*raiz)->direita,menor->playlist);
+            }else{
+                ARV_PLAYLIST *folha;
+                if ((*raiz)->esquerda != NULL) folha =(*raiz)->esquerda;
+                else folha = (*raiz)->direita;
+                *raiz = folha;
+                free(aux);     
+            }
+        }else{
+            if (compara < 0) removeu = removerPlayList(&(*raiz)->esquerda,titulo);
+            else removeu = removerPlayList(&(*raiz)->direita,titulo);
+        }
+    }
+}
+
+// XVII - Permita remover uma música de um determinado álbum de um determinado artista. Lembre-se só
+// poderá ser removida se não fizer parte de nenhuma playlist. 
+
+
+
+
+
+

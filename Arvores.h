@@ -95,8 +95,7 @@
 
     // XIII
     int inserirPlayList(ARV_PLAYLIST **raiz,PLAYLIST *playlist);
-    int inserirMusicaPlayList(ARV_ARTISTA *artista,ARV_PLAYLIST *playlista,char *musica);
-
+    void inserirMusicaPlayList(ARV_ARTISTA *arv_artista,ARV_PLAYLIST *playlista,char *musica,char *artista,char *album);
     // XIV
     void imprimirPlayList(ARV_PLAYLIST *raiz);
 
