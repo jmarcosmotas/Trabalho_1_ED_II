@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "arvores.h"
+
 #define TAMANHO 50
 // I
 void adicionar_artista(ARV_ARTISTA **arv_artista){
@@ -36,10 +37,13 @@ void adicionar_albuns(ARV_ARTISTA *arv_artista){
             albuns->quant_musica=0;
             albuns->musicas=NULL;      
             int retorno =inserirAlbuns(&busca_artista->artista->albuns,albuns);
-            busca_artista->artista->quant_albuns+=1;
-            if (retorno) printf("\n\nAlbum %s inserido com sucesso!",albuns->titulo);
-            else printf("\n\nAlbum %s ja existe",albuns->titulo);
-
+            if (retorno){
+                busca_artista->artista->quant_albuns+=1;
+                printf("\n\nAlbum %s inserido com sucesso!",albuns->titulo);
+            } 
+            else {
+                printf("\n\nAlbum %s ja existe",albuns->titulo);
+            }
         }else{
             printf("\n\nArtista nao encontrado");
         }
@@ -50,7 +54,6 @@ void adicionar_albuns(ARV_ARTISTA *arv_artista){
 // III
 void adicionar_musica(ARV_ARTISTA *arv_artista){
     if(arv_artista){
-        MUSICA *musica=(MUSICA*)malloc(sizeof(MUSICA));  
         char string[TAMANHO];
         printf("--- ADICIONAR MUSICA ---\n\nDigite o nome do artista: ");
         scanf("%s",string);
@@ -61,13 +64,17 @@ void adicionar_musica(ARV_ARTISTA *arv_artista){
             ARV_ALBUNS *buscar_albuns=buscarAlbum(buscar_artista->artista->albuns,string);
             if(buscar_albuns){
                 printf("\n--- DIGITE AS INFORMACOES DA MUSICA ---\n\nTitulo do musica: ");
+                MUSICA *musica=(MUSICA*)malloc(sizeof(MUSICA));  
                 scanf("%s",musica->titulo);
                 printf("Minutos: ");
                 scanf("%f",&musica->quant_munitos);
-                inserirMusica(&buscar_albuns->albuns->musicas,musica);
-                int retorno = buscar_albuns->albuns->quant_musica+=1;
-                if (retorno) printf("\n\nMusica %s inserido com sucesso!",musica->titulo);
-                else printf("\n\nMusica %s ja existe",musica->titulo);
+                int retorno = inserirMusica(&buscar_albuns->albuns->musicas,musica);
+                if (retorno){
+                    buscar_albuns->albuns->quant_musica+=1;
+                    printf("\n\nMusica %s inserido com sucesso!",musica->titulo);
+                }else{
+                    printf("\n\nMusica %s ja existe",musica->titulo);
+                } 
             }else{
                 printf("\n\nAlbum nao encontrada");
             }
@@ -193,6 +200,8 @@ void imp_album_ano_(ARV_ARTISTA *arv_artista){
         printf("Artista nao encontrado");
     }
 }
+
+// XIII
 void adicionar_playList(ARV_PLAYLIST **arv_playlist){
     PLAYLIST *playlist = (PLAYLIST*)malloc(sizeof(PLAYLIST));
     printf("--- CADASTRA PLAYLIST ---\nDigite o titulo de playlist: ");
@@ -226,106 +235,158 @@ void adicionar_musica_playlist(ARV_ARTISTA *arv_artista,ARV_PLAYLIST *arv_playli
         } 
     }  
 }
+// XIV
 void imprimir_playlist(ARV_PLAYLIST *arv_playlist){
         imprimirPlayList(arv_playlist);
 }
+// XV
+void remover_musicaPl(ARV_PLAYLIST *arv_playlist){
+    if (arv_playlist){
+        char titulo[TAMANHO];
+        printf("\n--- REMOVER MUSICA PLAYLLIST ---\nDigite o titulo da PlayList: ");
+        scanf(" %49[^\n]",titulo);
+        ARV_PLAYLIST *buscar_playlist = buscarPlayList(arv_playlist,titulo);
+        if(buscar_playlist){
+            MUSICAPL *musicaPL = (MUSICAPL*)malloc(sizeof(MUSICAPL));
+            printf("\nDigite o titulo da musica: ");
+            scanf(" %49[^\n]",musicaPL->musica);
+            printf("\nDigite o titulo da album: ");
+            scanf(" %49[^\n]",musicaPL->album);
+            printf("\nDigite o titulo da artista: ");
+            scanf(" %49[^\n]",musicaPL->artista);
+            int retorno = removerMusicaPL(&buscar_playlist->playlist->musicaPL,musicaPL);
+            if(retorno) printf("\n\nMusica %s removida com sucesso!",musicaPL->musica);
+            else printf("\n\nMusica %s nao encontrada",musicaPL->musica);   
+        }else{
+            printf("\n\nPlaylist nao encontrada");
+        }
+    }else{
+        printf("\n\nPlaylist esta vazia");
+    }
+}
+// XVI
+void remover_playlist(ARV_PLAYLIST *arv_playlist){
+    if (arv_playlist){
+        char titulo[TAMANHO];
+        printf("\n--- REMOVER PLAYLLIST ---\nDigite o titulo da Playlist: ");
+        scanf(" %49[^\n]",titulo);
+        int retorno = removerPlayList(&arv_playlist,titulo);
+        if (retorno)printf("\n\nPlayList %s removida com sucesso!",titulo);
+        else printf("\n\nPlayList %s nao encontrada",titulo);   
+    }
+}
+void remover_musica(ARV_ARTISTA *arv_artista,ARV_PLAYLIST *arv_playlist){
+    if (arv_artista){
+        MUSICAPL *musicaPL = (MUSICAPL*)malloc(sizeof(MUSICAPL));
+        printf("\n--- REMOVER MUSICA DE ALBUM ---\nDigite o titulo da musica: ");
+        scanf(" %49[^\n]",musicaPL->musica);
+        printf("\nDigite o titulo da album: ");
+        scanf(" %49[^\n]",musicaPL->album);
+        printf("\nDigite o titulo da artista: ");
+        scanf(" %49[^\n]",musicaPL->artista);
+        encontraRemoveMusica(arv_artista,arv_playlist,musicaPL);
+    }else{
+        printf("\n\nNenhum Artista Cadastrado");
+    }  
+}
+void menu(){
+    printf("\n\n--- ADICIONAR ---\n[1] - Artista\n[2] - Album\n[3] - Musica\n[4] - PlayList\n[5] - Musica PlayList\n");
+    printf("\n--- IMPRIMIR ---\n[6] - Artista\n[7] - Album\n[8] - Musica\n[9] - Artista Tipo\n[10] - Artista Estilo\n[11] - Artista Tipo Estilo\n[12] - Todos os Album Ano\n[13] PlayList\n");
+    printf("\n--- REMOVER ---\n[14] - Remover musica PlayList\n[15] - Remover PlayList\n[16] - Remover Musica\n");
+}
 int main(){
-        system("cls");
-        ARV_ARTISTA *arv_artista = NULL;
-        ARV_PLAYLIST *arv_playlist=NULL;
-
-        int op;
-        while (1){
-            printf("[1] - Adicionar\n[2] - Imprimir\n[0] - Sair\n");
-            scanf("%d",&op);
-            switch (op){
+    system("cls");
+    ARV_ARTISTA *arv_artista = NULL;
+    ARV_PLAYLIST *arv_playlist=NULL;
+    int op;
+    while (1){
+        menu();
+        scanf("%d",&op); 
+        switch (op){
             case 1:
-                printf("\n\n--- ADICIONAR ---\n[1] - Artista\n[2] - Album\n[3] - Musica\n[4] - PlayList\n[5] - Musica PlayList\n");
-                scanf("%d",&op);
-                switch (op){
-                    case 1:
-                        printf("\n\n");
-                        adicionar_artista(&arv_artista);
-                        printf("\n\n");
-                        break;
-                    case 2:
-                        printf("\n\n");
-                        adicionar_albuns(arv_artista);
-                        printf("\n\n");
-                        break;
-                    case 3:
-                        printf("\n\n");
-                        adicionar_musica(arv_artista);
-                        printf("\n\n");
-                        break;
-                    case 4:
-                        printf("\n\n");
-                        adicionar_playList(&arv_playlist);
-                        printf("\n\n");
-                        break;
-                    case 5:
-                        printf("\n\n");
-                        adicionar_musica_playlist(arv_artista,arv_playlist);
-                        printf("\n\n");
-                        break;
-                    default:
-                        printf("Opcao Invalida\n");
-                        break;
-                }
-                break;
+                printf("\n\n");
+                adicionar_artista(&arv_artista);
+                printf("\n\n");
+                break;      
             case 2:
-                printf("\n\n--- IMPRIMIR ---\n[1] - Artista\n[2] - Album\n[3] - Musica\n[4] - Artista Tipo\n[5] - Artista Estilo\n[6] - Artista Tipo Estilo\n[8] - Todos os Album Ano\n[9] PlayList\n");
-                scanf("%d",&op);
-                switch (op){
-                    case 1:
-                        printf("\n\n");
-                        imprimir_artista(arv_artista);
-                        printf("\n\n");
-                        break;
-                    case 2:
-                        printf("\n\n");
-                        imprimir_albuns(arv_artista);
-                        printf("\n\n");
-                        break;
-                    case 3:
-                        printf("\n\n");
-                        imprimir_musica(arv_artista);
-                        printf("\n\n");
-                        break;
-                    case 4:
-                        printf("\n\n");
-                        imp_art_tipo(arv_artista);
-                        printf("\n\n");
-                        break;
-                    case 5:
-                        printf("\n\n");
-                        imp_art_estilo(arv_artista);
-                        printf("\n\n");
-                        break;
-                    case 6:
-                        printf("\n\n");
-                        imp_art_tipo_estilo(arv_artista);
-                        printf("\n\n");
-                        break;
-                    case 7:
-                        printf("\n\n");
-                        imp_album_ano_(arv_artista);
-                        printf("\n\n");
-                        break;
-                    case 8:
-                        printf("\n\n");
-                        imprimir_playlist(arv_playlist);
-                        printf("\n\n");
-                        break;
-                    default:
-                        printf("Opcao Invalida\n");
-                        break;
-                }
+                printf("\n\n");
+                adicionar_albuns(arv_artista);
+                printf("\n\n");
+                break;     
+            case 3:
+                printf("\n\n");
+                adicionar_musica(arv_artista);
+                printf("\n\n");
+                break;
+            case 4:
+                printf("\n\n");
+                adicionar_playList(&arv_playlist);
+                printf("\n\n");
+                break;
+            case 5:
+                printf("\n\n");
+                adicionar_musica_playlist(arv_artista,arv_playlist);
+                printf("\n\n");
+                break;
+            case 6:
+                printf("\n\n");
+                imprimir_artista(arv_artista);
+                printf("\n\n");
+                break;
+            case 7:
+                printf("\n\n");
+                imprimir_albuns(arv_artista);
+                printf("\n\n");
+                break;
+            case 8:
+                printf("\n\n");
+                imprimir_musica(arv_artista);
+                printf("\n\n");
+                break;
+            case 9:
+                printf("\n\n");
+                imp_art_tipo(arv_artista);
+                printf("\n\n");
+                break;
+            case 10:
+                printf("\n\n");
+                imp_art_estilo(arv_artista);
+                printf("\n\n");
+                break;
+            case 11:
+                printf("\n\n");
+                imp_art_tipo_estilo(arv_artista);
+                printf("\n\n");
+                break;
+            case 12:
+                printf("\n\n");
+                imp_album_ano_(arv_artista);
+                printf("\n\n");
+                break;
+            case 13:
+                printf("\n\n");
+                imprimir_playlist(arv_playlist);
+                printf("\n\n");
+                break;
+            case 14:
+                printf("\n\n");
+                remover_musicaPl(arv_playlist);
+                printf("\n\n");
+                break;
+            case 15:
+                printf("\n\n");
+                remover_playlist(arv_playlist);
+                printf("\n\n");
+                break;
+            case 16:
+                printf("\n\n");
+                remover_musica(arv_artista,arv_playlist);
+                printf("\n\n");
                 break;
             default:
                 printf("Opcao Invalida\n");
                 break;
-            }
         }
+    }
     return 0;
 }

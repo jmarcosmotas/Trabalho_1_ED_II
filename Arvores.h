@@ -68,7 +68,8 @@
     ARV_ALBUNS* buscarAlbum(ARV_ALBUNS *raiz,char *string);
     ARV_ARTISTA* buscarArtista(ARV_ARTISTA *raiz,char *nome);
     ARV_PLAYLIST* buscarPlayList(ARV_PLAYLIST *raiz,char *titulo);
-    
+    ARV_MUSICAPL* buscarMusicaPL(ARV_MUSICAPL*raiz,MUSICAPL *musicaPL);
+
     // I
     int inserirArtista(ARV_ARTISTA **raiz,ARTISTA *artista);
     // II
@@ -98,5 +99,10 @@
     void inserirMusicaPlayList(ARV_ARTISTA *arv_artista,ARV_PLAYLIST *playlista,char *musica,char *artista,char *album);
     // XIV
     void imprimirPlayList(ARV_PLAYLIST *raiz);
-
+    // XV 
+    int removerMusicaPL(ARV_MUSICAPL **raiz,MUSICAPL *musicaPL);
+    // XVI
+    int removerPlayList(ARV_PLAYLIST **raiz,char *titulo);
+    // XVII
+    void encontraRemoveMusica(ARV_ARTISTA *avr_artista,ARV_PLAYLIST *arv_playlist,MUSICAPL *musicaPl);
 #endif
