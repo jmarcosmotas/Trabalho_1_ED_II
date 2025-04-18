@@ -276,8 +276,6 @@ int inserirPlayList(ARV_PLAYLIST **raiz,PLAYLIST *playlist){
     }
     return inserio;
 }
-
-
 int inserirMusicaPL(ARV_MUSICAPL **raiz,MUSICAPL *musicapl){
     int inserio = 1; 
     if (*raiz == NULL) {
@@ -295,7 +293,6 @@ int inserirMusicaPL(ARV_MUSICAPL **raiz,MUSICAPL *musicapl){
     }
     return inserio;
 }
-
 void inserirMusicaPlayList(ARV_ARTISTA *arv_artista,ARV_PLAYLIST *playlista,char *artista,char *album,char *musica){
     ARV_ARTISTA *buscar_artista=buscarArtista(arv_artista,artista);
     if (buscar_artista){
