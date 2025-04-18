@@ -10,7 +10,6 @@ int verificaInsersao(MUSICAPL *noAtual,MUSICAPL *musicapl){
     if(compara != 0)return compara;
     return strcmp(noAtual->musica,musicapl->musica);   
 }
-
 ARV_ALBUNS* buscarAlbum(ARV_ALBUNS *raiz,char *titulo){
     ARV_ALBUNS *encontrou = NULL;
     if (raiz != NULL) {
@@ -100,14 +99,17 @@ void printArtista(ARTISTA *artista){
 // artista a qualquer momento, o usuário pode cadastrar um artista a qualquer momento, não permita
 // cadastro repetido. 
 
+ARV_ARTISTA* novoArtista(ARTISTA *artista){
+    ARV_ARTISTA *novo = (ARV_ARTISTA*)malloc(sizeof(ARV_ARTISTA));
+    novo->artista = artista;
+    novo->direita = NULL;
+    novo->esquerda = NULL;
+    return novo;
+}
 int inserirArtista(ARV_ARTISTA **raiz,ARTISTA *artista){
     int inserio = 1;
     if (*raiz == NULL) {
-        ARV_ARTISTA *novo = (ARV_ARTISTA*)malloc(sizeof(ARV_ARTISTA));
-        novo->artista = artista;
-        novo->direita = NULL;
-        novo->esquerda = NULL;
-        *raiz = novo;
+        *raiz = novoArtista(artista);
     }else if (strcmp(artista->nome,(*raiz)->artista->nome) < 0){
         inserio = inserirArtista(&(*raiz)->esquerda, artista);
     }else if(strcmp(artista->nome,(*raiz)->artista->nome) > 0){

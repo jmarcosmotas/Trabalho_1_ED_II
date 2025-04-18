@@ -39,6 +39,7 @@ ARV_ARTISTA* buscarArtista(ARV_ARTISTA *raiz,char *nome){
     }
     return encontrou;  
 }
+
 ARV_MUSICA* buscarMusica(ARV_MUSICA *raiz,char *titulo){
     ARV_MUSICA *encontrou = NULL;
     if (raiz != NULL) {
