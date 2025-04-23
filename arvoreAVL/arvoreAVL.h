@@ -23,7 +23,6 @@
         
         ARV_MUSICA *musicas;
     }ALBUNS;
-    
     typedef struct ARV_ALBUNS{
         ALBUNS *albuns;
         int altura;

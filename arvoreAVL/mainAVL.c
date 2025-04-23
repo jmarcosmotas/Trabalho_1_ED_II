@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <windows.h>
 #include "arvoreAVL.h"
 
 // I 
@@ -15,7 +16,6 @@ void _InserirArtTeclado(ARV_ARTISTA **arv_artista){
         printf("Estilo Musical: ");
         scanf(" %49[^\n]",artista->estilo);
         artista->quant_albuns=0;
-    
         artista->albuns=NULL;   
         int retorno = inserirArtista(arv_artista,artista);
         if (retorno == 1) 
@@ -34,8 +34,11 @@ void _InserirArtArquivo(ARV_ARTISTA **arv_artista){
     FILE *fptr = fopen("C:/Users/JMarcos/OneDrive/Estudo/ESTRUTURAS DE DADOS II/Trabalho de ED/output/artista.txt", "r");
     if(fptr != NULL){
         char palavra[150];
-        clock_t t;
-        t = clock();  
+
+        LARGE_INTEGER inicio, fim, freq;
+        QueryPerformanceFrequency(&freq);
+        QueryPerformanceCounter(&inicio);
+
         while (fgets(palavra,sizeof(palavra),fptr)){
             palavra[strcspn(palavra, "\n")] = '\0';
             char *separador = strtok(palavra,"|");
@@ -67,9 +70,9 @@ void _InserirArtArquivo(ARV_ARTISTA **arv_artista){
             //     printf("ERRO ao alocar menoria\n");
             // }
         }
-        t = clock()-t;
-        printf("\n%.4lf segundos\n",(double)t / CLOCKS_PER_SEC);
-        fclose(fptr);
+        QueryPerformanceCounter(&fim);
+        double tempo = (double)(fim.QuadPart - inicio.QuadPart) / freq.QuadPart;
+        printf("Windows.h: %.6f segundos\n", tempo);
     }else{
         printf("\n\nERRO ao abrir o arquivo de Artista!\n");
     }
@@ -515,7 +518,7 @@ void _EncontraRemoveMusica(ARV_ARTISTA *arv_artista,ARV_PLAYLIST *arv_playlist){
 void menu(){
     printf("\n\n--- ADICIONAR ---\n[1] - Inserir do Arquivo\n[2] - Artista\n[3] - Album\n[4] - Musica\n[5] - PlayList\n[6] - Musica PlayList\n");
     printf("\n--- IMPRIMIR ---\n[7] - Artista\n[8] - Album\n[9] - Musica\n[10] - Artista Tipo\n[11] - Artista Estilo\n[12] - Artista Tipo Estilo\n[13] - Album ano\n[14] - Todos os Album Ano\n[15] - Dados Musica\n[16] - PlayList\n");
-    printf("\n--- REMOVER ---\n[17] - Remover musica PlayList\n[18] - Remover PlayList\n[19] - Remover Musica\n");
+    printf("\n--- REMOVER ---\n[17] - Remover musica PlayList\n[18] - Remover PlayList\n[19] - Remover Musica\n[0] - Sair\n");
 }
 void freeArtista(ARV_ARTISTA **raiz) {
     if (*raiz != NULL) {
@@ -531,17 +534,20 @@ int main(){
      
     ARV_ARTISTA *arv_artista = NULL;
     ARV_PLAYLIST *arv_playlist=NULL;
-    int op;
+    int op,i;
     while (1){
         menu();
         scanf("%d",&op); 
+        if(op == 0)break;
         switch (op){
             case 1:
                 printf("\n\n");
-            
-                    _InserirArtArquivo(&arv_artista); 
-                    _InserirAlbArquivo(arv_artista);
-                    _InserirMuscArquivo(arv_artista);
+                    for (i = 0; i < 30; i++){
+                        _InserirArtArquivo(&arv_artista);
+                        freeArtista(&arv_artista);
+                    } 
+                    // _InserirAlbArquivo(arv_artista);
+                    // _InserirMuscArquivo(arv_artista);
 
                 printf("\n\n");
                 break;

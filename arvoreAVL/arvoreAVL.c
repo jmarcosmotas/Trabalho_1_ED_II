@@ -140,7 +140,6 @@ void rotacaoEsqDirArt(ARV_ARTISTA **raiz){
 }
 void balanceamantoArt(ARV_ARTISTA **raiz){
     int fb = fatorBalanceamentoArt(*raiz);
-
     if (fb < -1 && fatorBalanceamentoArt((*raiz)->direita) <= 0) {
         rotacaoEsqArt(raiz);
     } else if (fb > 1 && fatorBalanceamentoArt((*raiz)->esquerda) >= 0) {
