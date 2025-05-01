@@ -4,17 +4,17 @@
 #include "arvoreBinaria.h"
 
 int verificaInsersao(MUSICAPL *noAtual,MUSICAPL *musicapl){
-    int compara = strcmp(noAtual->artista,musicapl->artista);
+    int compara = strcasecmp(noAtual->artista,musicapl->artista);
     if(compara != 0)return compara;
-    compara = strcmp(noAtual->album,musicapl->album);
+    compara = strcasecmp(noAtual->album,musicapl->album);
     if(compara != 0)return compara;
-    return strcmp(noAtual->musica,musicapl->musica);   
+    return strcasecmp(noAtual->musica,musicapl->musica);   
 }
 
 ARV_ALBUNS* buscarAlbum(ARV_ALBUNS *raiz,char *titulo){
     ARV_ALBUNS *encontrou = NULL;
     if (raiz != NULL) {
-        int compara = strcmp(titulo,raiz->albuns->titulo);
+        int compara = strcasecmp(titulo,raiz->albuns->titulo);
         if (compara == 0) {
             encontrou = raiz;  
         } else if (compara < 0) {
@@ -28,7 +28,7 @@ ARV_ALBUNS* buscarAlbum(ARV_ALBUNS *raiz,char *titulo){
 ARV_ARTISTA* buscarArtista(ARV_ARTISTA *raiz,char *nome){
     ARV_ARTISTA *encontrou = NULL;
     if (raiz != NULL) {
-        int compara = strcmp(nome,raiz->artista->nome);
+        int compara = strcasecmp(nome,raiz->artista->nome);
         if (compara == 0) {
             encontrou = raiz;  
         } else if (compara < 0) {
@@ -42,7 +42,7 @@ ARV_ARTISTA* buscarArtista(ARV_ARTISTA *raiz,char *nome){
 ARV_MUSICA* buscarMusica(ARV_MUSICA *raiz,char *titulo){
     ARV_MUSICA *encontrou = NULL;
     if (raiz != NULL) {
-        int compara = strcmp(titulo,raiz->musica->titulo);
+        int compara = strcasecmp(titulo,raiz->musica->titulo);
         if (compara == 0) {
             encontrou = raiz;  
         } else if (compara < 0) {
@@ -56,7 +56,7 @@ ARV_MUSICA* buscarMusica(ARV_MUSICA *raiz,char *titulo){
 ARV_PLAYLIST* buscarPlayList(ARV_PLAYLIST *raiz,char *titulo){
     ARV_PLAYLIST *encontrou = NULL;
     if (raiz != NULL) {
-        int compara = strcmp(titulo,raiz->playlist->titulo);
+        int compara = strcasecmp(titulo,raiz->playlist->titulo);
         if (compara == 0) {
             encontrou = raiz;  
         } else if (compara < 0) {
@@ -112,9 +112,9 @@ int inserirArtista(ARV_ARTISTA **raiz,ARTISTA *artista){
         *raiz = novoArtista(artista);
         if (*raiz == NULL)
             inserio = -1;  
-    }else if (strcmp(artista->nome,(*raiz)->artista->nome) < 0){
+    }else if (strcasecmp(artista->nome,(*raiz)->artista->nome) < 0){
         inserio = inserirArtista(&(*raiz)->esquerda, artista);
-    }else if(strcmp(artista->nome,(*raiz)->artista->nome) > 0){
+    }else if(strcasecmp(artista->nome,(*raiz)->artista->nome) > 0){
         inserio = inserirArtista(&(*raiz)->direita, artista);
     }else{
         inserio = 0;
@@ -140,9 +140,9 @@ int inserirAlbuns(ARV_ALBUNS **raiz,ALBUNS *albuns){
         *raiz = novoAlbum(albuns);
         if (*raiz == NULL)
             inserio = -1; 
-    }else if (strcmp(albuns->titulo,(*raiz)->albuns->titulo) < 0){
+    }else if (strcasecmp(albuns->titulo,(*raiz)->albuns->titulo) < 0){
         inserio = inserirAlbuns(&(*raiz)->esquerda, albuns);
-    }else if(strcmp(albuns->titulo,(*raiz)->albuns->titulo) > 0){
+    }else if(strcasecmp(albuns->titulo,(*raiz)->albuns->titulo) > 0){
         inserio = inserirAlbuns(&(*raiz)->direita, albuns);
     }else{
         inserio = 0;
@@ -183,9 +183,9 @@ int inserirMusica(ARV_MUSICA **raiz,MUSICA *musica){
         *raiz = novoMusica(musica);
         if (*raiz == NULL)
             inserio = -1;
-    }else if (strcmp(musica->titulo,(*raiz)->musica->titulo) < 0){
+    }else if (strcasecmp(musica->titulo,(*raiz)->musica->titulo) < 0){
         inserio = inserirMusica(&(*raiz)->esquerda, musica);
-    }else if(strcmp(musica->titulo,(*raiz)->musica->titulo) > 0){
+    }else if(strcasecmp(musica->titulo,(*raiz)->musica->titulo) > 0){
         inserio = inserirMusica(&(*raiz)->direita, musica);
     }else{
         inserio = 0;
@@ -225,7 +225,7 @@ void imprimirArtista(ARV_ARTISTA *raiz){
 int impArtistaTipo(ARV_ARTISTA *raiz,char *tipo){
     int i =1;
     if(raiz != NULL){ 
-        if(strcmp(raiz->artista->tipo,tipo)==0){
+        if(strcasecmp(raiz->artista->tipo,tipo)==0){
             printArtista(raiz->artista);
             i = 0;
         }
@@ -239,7 +239,7 @@ int impArtistaTipo(ARV_ARTISTA *raiz,char *tipo){
 int impArtistaEstilo(ARV_ARTISTA *raiz, char *estilo){
     int i = 1;
     if (raiz != NULL){
-        if (strcmp(raiz->artista->estilo,estilo) == 0){
+        if (strcasecmp(raiz->artista->estilo,estilo) == 0){
             printArtista(raiz->artista);
             i=0;
         }
@@ -253,7 +253,7 @@ int impArtistaEstilo(ARV_ARTISTA *raiz, char *estilo){
 int impArtistaTipoEstilo(ARV_ARTISTA *raiz,char *tipo,char *estilo){
     int i=1;
     if (raiz != NULL){
-        if (strcmp(tipo,raiz->artista->tipo)==0 && strcmp(estilo,raiz->artista->estilo)==0){
+        if (strcasecmp(tipo,raiz->artista->tipo)==0 && strcasecmp(estilo,raiz->artista->estilo)==0){
             printArtista(raiz->artista);
             i=0;
         }
@@ -309,7 +309,7 @@ int imprimirAlbumAno(ARV_ARTISTA *arv_artista,char *nome,int *ano){
 // X - Mostrar todas as músicas de um determinado álbum de um determinado artista. 
 void impMusica(ARV_MUSICA *raiz){
     if(raiz != NULL){
-        printMusica(raiz->musica);
+        // printMusica(raiz->musica);
         impMusica(raiz->esquerda);
         impMusica(raiz->direita);
     }
@@ -405,9 +405,9 @@ int inserirPlayList(ARV_PLAYLIST **raiz,PLAYLIST *playlist){
         *raiz = novoPlayList(playlist);
         if (*raiz == NULL)
             inserio = -1;
-    }else if (strcmp(playlist->titulo,(*raiz)->playlist->titulo) < 0){
+    }else if (strcasecmp(playlist->titulo,(*raiz)->playlist->titulo) < 0){
         inserio = inserirPlayList(&(*raiz)->esquerda,playlist);
-    }else if(strcmp(playlist->titulo,(*raiz)->playlist->titulo) > 0){
+    }else if(strcasecmp(playlist->titulo,(*raiz)->playlist->titulo) > 0){
         inserio = inserirPlayList(&(*raiz)->direita, playlist);
     }else{
         inserio = 0;
@@ -549,7 +549,7 @@ void freeArvMusicaPL(ARV_MUSICAPL **raiz){
 int removerPlayList(ARV_PLAYLIST **raiz, char *titulo) {
     int removeu=1;
     if (*raiz != NULL) {
-        int compara = strcmp(titulo,(*raiz)->playlist->titulo);  
+        int compara = strcasecmp(titulo,(*raiz)->playlist->titulo);  
         if(compara == 0){
             freeArvMusicaPL(&(*raiz)->playlist->musicaPL);
             ARV_PLAYLIST *aux;
@@ -599,7 +599,7 @@ int removerPlayList(ARV_PLAYLIST **raiz, char *titulo) {
 int removerMusica(ARV_MUSICA **raiz,char *titulo) {
     int removeu=1;
     if (*raiz != NULL) {
-        int compara = strcmp(titulo,(*raiz)->musica->titulo);  
+        int compara = strcasecmp(titulo,(*raiz)->musica->titulo);  
         if(compara == 0){
             ARV_MUSICA *aux;
             if ((*raiz)->direita == NULL && (*raiz)->esquerda == NULL){ 
@@ -679,3 +679,13 @@ int encontraRemoveMusica(ARV_ARTISTA *avr_artista,ARV_PLAYLIST *arv_playlist,MUS
     }
 } 
 
+// Funcao Adicional
+void freeArtista(ARV_ARTISTA **raiz) {
+    if (*raiz != NULL) {
+        freeArtista(&(*raiz)->esquerda);
+        freeArtista(&(*raiz)->direita);
+        free((*raiz)->artista);
+        free(*raiz);
+        *raiz = NULL; 
+    }
+}

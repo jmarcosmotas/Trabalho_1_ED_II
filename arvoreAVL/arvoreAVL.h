@@ -51,7 +51,6 @@
         char musica[TAMANHO];
         char artista[TAMANHO];
         char album[TAMANHO];
-        
     }MUSICAPL;
     typedef struct ARV_MUSICAPL{
         MUSICAPL *musicapl;
@@ -108,5 +107,7 @@
     int removerPlayList(ARV_PLAYLIST **raiz,char *titulo);
     // XVII
     int encontraRemoveMusica(ARV_ARTISTA *avr_artista,ARV_PLAYLIST *arv_playlist,MUSICAPL *musicaPl);
-
+    
+    // Funçoes adicionais
+    void freeArtista(ARV_ARTISTA **raiz);
 #endif

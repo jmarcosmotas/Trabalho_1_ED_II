@@ -3,28 +3,28 @@
 #include <string.h>
 #include <time.h>
 #include <windows.h>
-# define QUANTIDADE 5000
 
+# define QUANTIDADE 10000
 
 typedef struct No {
     char linha[100];
     struct No *esq, *dir;
 } No;
-void escrever_artista(){
-    
+
+void escrever_artista(){    
     FILE *artista = fopen("artista.txt", "w");
     if (artista == NULL) {
         printf("Erro ao abrir artista 'W'");
         return;
     }
-    char str[20];
+    char str[30];
     char tipo[4][10] = {"cantor", "Dupla", "Banda", "Grupo"};
     char estilo[9][15] = {"Samba", "Sertanejo", "Pagode", "Hip Hop", "Pop", "Rock", "Reggae", "Jazz", "Forro"};
     int i,j,cont1 = 0; 
     
     for (i = 0; i < QUANTIDADE; i++){
         int cont=0;
-        int sorteio = rand()%(5-3+1)+3;
+        int sorteio = rand()%(10-5+1)+5;
         for (j= 0; j < sorteio; j++){
             str[cont++]=rand()%(122-97+1)+97;
         }
@@ -45,7 +45,7 @@ void escrever_artista(){
         str[cont++]='\0';
         fprintf(artista,"%s\n",str);
         cont1++;
-        // printf("%s\n",str);
+        printf("%s\n",str);
     }
     printf("%d Artistas Inserido\n\n",cont1);
 
@@ -68,7 +68,7 @@ void escrever_album(){
     char palavra[50];
     int j,cont1=0,cont2=0;
     while (fgets(palavra,sizeof(palavra),artista)){
-        int quantade_album=rand()%(10-5+1)+5;
+        int quantade_album=20;
         quantade_album ++;
         while (--quantade_album){
             char str[50];
@@ -132,7 +132,7 @@ void escrever_musica(){
         }
         strcat(str,"|");
         int tamanho = strlen(str);
-        for (i = 0; i <= rand() % (5 - 3 + 1) + 3; i++){
+        for (i = 0; i<10; i++){
             int t=tamanho;
             int sorteio = rand() % (5 - 3 + 1) + 3;
             for (j = 0; j < sorteio; j++) {
@@ -196,15 +196,20 @@ int inserir(No **raiz, char *linha) {
     return inserio;
 }
 
-void imprimir(No *raiz, FILE *saida) {
+void imprimirInserso(No *raiz, FILE *saida) {
     
     if(raiz != NULL){
-        imprimir(raiz->esq,saida);
+        imprimirInserso(raiz->esq,saida);
         fprintf(saida,"%s",raiz->linha);
-        printf("%s",raiz->linha);
-        imprimir(raiz->dir,saida);
-    }else{
+        imprimirInserso(raiz->dir,saida);
+    }
+}
+void imprimirOrdem(No *raiz, FILE *saida) {   
+    if(raiz != NULL){
         
+        imprimirOrdem(raiz->dir,saida);
+        fprintf(saida,"%s",raiz->linha);
+        imprimirOrdem(raiz->esq,saida);    
     }
 }
 void liberarArvore(No *raiz) {
@@ -225,27 +230,34 @@ void ordenar(){
     No *raiz=NULL;
     int cont=0;
     while (fgets(palavra, sizeof(palavra),artista)) {
-        if(!inserir(&raiz, palavra))cont++;
+        int r = inserir(&raiz, palavra);
+        if(r == 0 || r == -1)cont++;
     }
     fclose(artista);
 
-    FILE *artistaOrd = fopen("artistaOrdenado.txt", "w");
-    if (artistaOrd == NULL) {
-        printf("Erro ao abrir artistaOrdenado.txt");
+    FILE *artistaOrdCresente = fopen("output/artistaOrdenadoCresente.txt", "w");
+    if (artistaOrdCresente == NULL) {
+        printf("Erro ao abrir artistaOrdCresente.txt");
+        return;
+    }
+    FILE *artistaOrdDecersente = fopen("output/artistaOrdenadoDecresente.txt", "w");
+    if (artistaOrdDecersente == NULL) {
+        printf("Erro ao abrir artistaOrdDecresente.txt");
         return;
     }
 
-    imprimir(raiz,artistaOrd);
+    imprimirOrdem(raiz,artistaOrdCresente);
+    imprimirInserso(raiz,artistaOrdDecersente);
     printf("\n\nArtista repedidos: %d\n\n",cont);
-    fclose(artistaOrd);
+    fclose(artistaOrdCresente);
+    fclose(artistaOrdDecersente);
     liberarArvore(raiz);
 }
 int main() {
-
+    srand(time(NULL));
     escrever_artista();
     escrever_album();
     escrever_musica();
     ordenar();
-
     return 0;
 }
